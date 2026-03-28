@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente Difficile - Cosa Dici?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 800px;
+            height: 550px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Schermata introduttiva */
+        #intro-screen {
+            position: absolute;
+            inset: 0;
+            background: white;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 32px 40px;
+            text-align: center;
+            z-index: 999;
+        }
+        .intro-icon { font-size: 48px; line-height: 1; }
+        .intro-title { font-size: 20px; font-weight: bold; color: #2c3e50; line-height: 1.3em; }
+        .intro-desc { font-size: 13px; color: #34495e; line-height: 1.6em; max-width: 560px; }
+        .intro-rules {
+            background: #f0f3ff;
+            border-left: 4px solid #667eea;
+            border-radius: 6px;
+            padding: 12px 16px;
+            font-size: 12px;
+            color: #34495e;
+            line-height: 1.7em;
+            text-align: left;
+            max-width: 560px;
+            width: 100%;
+        }
+        .btn-start {
+            margin-top: 6px;
+            padding: 11px 36px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #667eea;
+            color: white;
+            transition: background 0.2s;
+        }
+        .btn-start:hover { background: #5568d3; }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            font-size: 18px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            line-height: 1.2em;
+        }
+        
+        .subtitle {
+            font-size: 12px;
+            color: #7f8c8d;
+            line-height: 1.2em;
+        }
+        
+        .progress {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #ecf0f1;
+            transition: background 0.3s;
+        }
+        
+        .progress-dot.active {
+            background: #667eea;
+        }
+        
+        .progress-dot.correct {
+            background: #27ae60;
+        }
+        
+        .progress-dot.wrong {
+            background: #e74c3c;
+        }
+        
+        .scenario-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        
+        .scenario-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            line-height: 1.2em;
+        }
+        
+        .scenario-text {
+            font-size: 12px;
+            color: #34495e;
+            line-height: 1.2em;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 12px;
+            line-height: 1.2em;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: #e8eaf6;
+        }
+        
+        .option.correct {
+            border-color: #27ae60;
+            background: #d4edda;
+        }
+        
+        .option.wrong {
+            border-color: #e74c3c;
+            background: #f8d7da;
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            line-height: 1.2em;
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .feedback.wrong {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .button-container {
+            margin-top: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 10px 30px;
+            font-size: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            line-height: 1.2em;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .score {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 20px 0;
+            line-height: 1.2em;
+        }
+        
+        .score-big {
+            font-size: 48px;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .results-text {
+            font-size: 12px;
+            color: #34495e;
+            margin: 15px 0;
+            line-height: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Schermata introduttiva -->
+        <div id="intro-screen">
+            <div class="intro-icon">💬</div>
+            <div class="intro-title">Cliente Difficile — Cosa Dici?</div>
+            <div class="intro-desc">
+                Al bar non basta saper fare un ottimo caffè: saper rispondere a un cliente arrabbiato, invadente o ubriaco è una competenza professionale reale, che protegge te, il locale e i clienti stessi.
+            </div>
+            <div class="intro-rules">
+                <strong>Come funziona:</strong><br>
+                📋 Ti verrà presentata una situazione con un cliente difficile<br>
+                💡 Scegli tra 4 possibili risposte quella più appropriata<br>
+                ✅ Riceverai un feedback immediato su ogni scelta<br>
+                🎯 5 scenari in tutto — quante ne indovini?
+            </div>
+            <button class="btn-start" onclick="startGame()">Inizia l'esercizio →</button>
+        </div>
+
+        <div class="header">
+            <h1>Cliente Difficile - Cosa Dici?</h1>
+            <p class="subtitle">Scegli la risposta più appropriata usando la comunicazione assertiva</p>
+        </div>
+        
+        <div class="progress" id="progress"></div>
+        
+        <div id="quiz-container">
+            <div class="scenario-box">
+                <div class="scenario-title" id="scenario-title"></div>
+                <div class="scenario-text" id="scenario-text"></div>
+            </div>
+            
+            <div class="options" id="options"></div>
+            
+            <div class="feedback" id="feedback"></div>
+            
+            <div class="button-container">
+                <button class="btn btn-primary" id="next-btn" style="display: none;">Prossimo Scenario</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results">
+            <h2 class="scenario-title">Risultati Finali</h2>
+            <div class="score-big" id="final-score"></div>
+            <div class="score" id="score-text"></div>
+            <div class="results-text" id="results-message"></div>
+            <div class="button-container">
+                <button class="btn btn-primary" onclick="location.reload()">Riprova</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function startGame() {
+            document.getElementById('intro-screen').style.display = 'none';
+        }
+
+        const scenarios = [
+            {
+                title: "Scenario 1: Cliente Visibilmente Ubriaco",
+                text: "Un cliente che mostra evidenti segni di intossicazione alcolica (difficoltà di parola, barcollamento) chiede un altro bicchiere di vino.",
+                options: [
+                    { text: "\"No, sei ubriaco!\"", correct: false, feedback: "❌ Questa risposta è accusatoria e può provocare una reazione aggressiva. Evita giudizi diretti." },
+                    { text: "\"Mi dispiace, non posso servirle altri alcolici al momento. Le offro un caffè o dell'acqua?\"", correct: true, feedback: "✅ Ottimo! Comunicazione assertiva e professionale. Rifiuti con gentilezza e offri alternative." },
+                    { text: "\"Ok, ma questo è l'ultimo\"", correct: false, feedback: "❌ Continuare a servire alcolici a una persona intossicata è illegale e pericoloso." },
+                    { text: "Ignoro la richiesta e servo in silenzio", correct: false, feedback: "❌ Non affrontare la situazione non la risolve e ti espone a responsabilità legali." }
+                ]
+            },
+            {
+                title: "Scenario 2: Cliente Arrabbiato per il Caffè",
+                text: "Un cliente urla che il caffè è troppo freddo e pretende il rimborso immediato, usando un tono molto aggressivo.",
+                options: [
+                    { text: "\"Non è vero, il caffè è perfetto!\"", correct: false, feedback: "❌ Contraddire direttamente un cliente arrabbiato aumenta il conflitto." },
+                    { text: "\"Capisco la sua insoddisfazione. Le preparo immediatamente un nuovo caffè caldo\"", correct: true, feedback: "✅ Perfetto! Riconosci l'emozione del cliente senza ammettere colpa, e offri una soluzione immediata." },
+                    { text: "\"Non mi urli contro!\"", correct: false, feedback: "❌ Anche se è legittimo stabilire confini, prima cerca di de-escalare con empatia." },
+                    { text: "\"Si lamenti con il mio capo\"", correct: false, feedback: "❌ Scaricare la responsabilità non risolve la situazione e mostra scarsa professionalità." }
+                ]
+            },
+            {
+                title: "Scenario 3: Cliente Invadente",
+                text: "Un cliente abituale fa ripetutamente battute inappropriate e commenti personali che ti mettono a disagio.",
+                options: [
+                    { text: "Rido nervosamente e ignoro", correct: false, feedback: "❌ Ignorare il problema non lo risolve e può essere interpretato come accettazione." },
+                    { text: "\"Preferisco mantenere la conversazione professionale\"", correct: true, feedback: "✅ Eccellente! Stabilisci confini chiari con fermezza ma senza aggressività." },
+                    { text: "Rispondo con battute simili", correct: false, feedback: "❌ Rispondere allo stesso modo incoraggia il comportamento inappropriato." },
+                    { text: "Mi offendo visibilmente e rispondo male", correct: false, feedback: "❌ Reagire emotivamente può peggiorare la situazione e creare conflitto." }
+                ]
+            },
+            {
+                title: "Scenario 4: Lamentela per il Rumore",
+                text: "Un cliente si lamenta che la musica è troppo alta e non riesce a conversare con i suoi amici.",
+                options: [
+                    { text: "\"Non posso farci niente\"", correct: false, feedback: "❌ Questa risposta dismissiva non mostra interesse per le esigenze del cliente." },
+                    { text: "\"Ha ragione, vedo cosa posso fare per ridurre il volume\"", correct: true, feedback: "✅ Ottimo! Riconosci la validità della lamentela e ti impegni a trovare una soluzione." },
+                    { text: "\"Se non le va bene, vada altrove\"", correct: false, feedback: "❌ Questa risposta è ostile e farà perdere clienti al locale." },
+                    { text: "Ignoro la richiesta", correct: false, feedback: "❌ Ignorare le richieste legittime dei clienti è mancanza di professionalità." }
+                ]
+            },
+            {
+                title: "Scenario 5: Code Lunghe e Cliente Impaziente",
+                text: "Durante l'ora di punta c'è molta coda. Un cliente visibilmente irritato inizia a lamentarsi ad alta voce dei tempi di attesa.",
+                options: [
+                    { text: "\"Non vede che siamo pieni?\"", correct: false, feedback: "❌ Rispondere con sarcasmo o tono accusatorio aumenta la tensione." },
+                    { text: "\"Capisco che l'attesa sia frustrante. La servo tra circa 5 minuti, grazie per la pazienza\"", correct: true, feedback: "✅ Perfetto! Mostri empatia, fornisci informazioni concrete sui tempi, e ringrazi per la comprensione." },
+                    { text: "Non rispondo e continuo a lavorare", correct: false, feedback: "❌ Ignorare il cliente frustrato può farlo arrabbiare ancora di più." },
+                    { text: "\"Si metta in fila come tutti gli altri\"", correct: false, feedback: "❌ Questa risposta è brusca e non riconosce la frustrazione del cliente." }
+                ]
+            }
+        ];
+
+        let currentScenario = 0;
+        let score = 0;
+        let answers = [];
+
+        function initQuiz() {
+            renderProgress();
+            loadScenario();
+        }
+
+        function renderProgress() {
+            const progressDiv = document.getElementById('progress');
+            progressDiv.innerHTML = '';
+            scenarios.forEach((_, index) => {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (index < currentScenario) {
+                    dot.classList.add(answers[index] ? 'correct' : 'wrong');
+                } else if (index === currentScenario) {
+                    dot.classList.add('active');
+                }
+                progressDiv.appendChild(dot);
+            });
+        }
+
+        function loadScenario() {
+            if (currentScenario >= scenarios.length) {
+                showResults();
+                return;
+            }
+
+            const scenario = scenarios[currentScenario];
+            document.getElementById('scenario-title').textContent = scenario.title;
+            document.getElementById('scenario-text').textContent = scenario.text;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            // RANDOMIZZA l'ordine delle opzioni
+            const shuffledOptions = [...scenario.options]
+                .map((option, index) => ({ option, originalIndex: index }))
+                .sort(() => Math.random() - 0.5);
+            
+            shuffledOptions.forEach(({ option, originalIndex }) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option.text;
+                optionDiv.onclick = () => selectOption(originalIndex, shuffledOptions);
+                optionsDiv.appendChild(optionDiv);
+            });
+
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('next-btn').style.display = 'none';
+        }
+
+        function selectOption(originalIndex, shuffledOptions) {
+            const scenario = scenarios[currentScenario];
+            const options = document.querySelectorAll('.option');
+            
+            // Trova l'indice visuale dell'opzione selezionata
+            const visualIndex = shuffledOptions.findIndex(item => item.originalIndex === originalIndex);
+            
+            // Disabilita tutte le opzioni
+            options.forEach(opt => {
+                opt.classList.add('disabled');
+                opt.onclick = null;
+            });
+
+            // Marca la selezione
+            const selectedOption = scenario.options[originalIndex];
+            options[visualIndex].classList.add('selected');
+            
+            // Mostra se è corretta o sbagliata
+            if (selectedOption.correct) {
+                options[visualIndex].classList.add('correct');
+                score++;
+                answers.push(true);
+            } else {
+                options[visualIndex].classList.add('wrong');
+                answers.push(false);
+                // Evidenzia anche la risposta corretta
+                shuffledOptions.forEach((item, idx) => {
+                    if (scenario.options[item.originalIndex].correct) {
+                        options[idx].classList.add('correct');
+                    }
+                });
+            }
+
+            // Mostra feedback
+            const feedbackDiv = document.getElementById('feedback');
+            feedbackDiv.textContent = selectedOption.feedback;
+            feedbackDiv.className = 'feedback show ' + (selectedOption.correct ? 'correct' : 'wrong');
+
+            // Mostra bottone next
+            document.getElementById('next-btn').style.display = 'block';
+
+            // Aggiorna progress
+            renderProgress();
+        }
+
+        document.getElementById('next-btn').addEventListener('click', () => {
+            currentScenario++;
+            loadScenario();
+        });
+
+        function showResults() {
+            document.getElementById('quiz-container').style.display = 'none';
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.classList.add('show');
+
+            const percentage = Math.round((score / scenarios.length) * 100);
+            document.getElementById('final-score').textContent = score + '/' + scenarios.length;
+            document.getElementById('score-text').textContent = percentage + '% di risposte corrette';
+
+            let message = '';
+            if (score === scenarios.length) {
+                message = '🎉 Eccellente! Hai una perfetta comprensione della comunicazione assertiva. Sei pronto a gestire situazioni difficili con professionalità.';
+            } else if (score >= 4) {
+                message = '👏 Molto bene! Conosci bene i principi della comunicazione assertiva. Continua così!';
+            } else if (score >= 3) {
+                message = '✓ Buon lavoro! Hai le basi della comunicazione assertiva. Rivedi i feedback per migliorare ulteriormente.';
+            } else {
+                message = '📚 Rivedi la Dispensa 5 sulla comunicazione assertiva. È importante saper gestire le situazioni difficili con professionalità e rispetto.';
+            }
+
+            document.getElementById('results-message').textContent = message;
+        }
+
+        // Inizializza il quiz
+        initQuiz();
+    </script>
+</body>
+</html>
